@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Perfume Hunter</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;
+ background:#090909;
+ color:white;
+ font-family:Arial,sans-serif;
+}
+header{
+ padding:25px 8%;
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+ border-bottom:1px solid #292929;
+}
+.logo{font-size:25px;font-weight:bold;color:#d9b45b}
+.logo span{color:white}
+nav a{color:#ccc;text-decoration:none;margin-left:20px}
+.hero{text-align:center;padding:75px 15px 45px}
+.hero h1{font-size:48px;margin:0 0 15px}
+.hero h1 span{color:#d9b45b}
+.hero p{color:#aaa}
+.search{
+ margin:30px auto;
+ display:flex;
+ max-width:550px;
+ gap:10px;
+}
+input{
+ flex:1;padding:16px;border-radius:8px;
+ border:1px solid #555;background:#181818;
+ color:white;font-size:16px;min-width:0;
+}
+button{
+ background:#d9b45b;border:0;padding:15px 22px;
+ border-radius:8px;font-weight:bold;cursor:pointer;
+}
+h2{text-align:center;margin:35px}
+.products{
+ display:grid;
+ grid-template-columns:repeat(auto-fit,minmax(210px,1fr));
+ gap:20px;padding:20px 8%;
+}
+.card{
+ background:#171717;border:1px solid #303030;
+ border-radius:12px;padding:22px;text-align:center;
+}
+.bottle{font-size:55px;margin:12px}
+.card h3{margin:10px 0}
+.price{color:#d9b45b;font-size:23px;font-weight:bold}
+.note{font-size:12px;color:#999}
+footer{text-align:center;color:#777;padding:35px}
+</style>
+</head>
+<body>
+<header>
+ <div class="logo">PERFUME <span>HUNTER</span></div>
+ <nav><a href="#oferty">Oferty</a></nav>
+</header>
+
+<section class="hero">
+ <h1>Znajdź swój <span>zapach.</span></h1>
+ <p>Poluj na najlepsze okazje perfumeryjne.</p>
+ <div class="search">
+  <input id="search" placeholder="Wpisz nazwę perfum...">
+  <button onclick="szukaj()">Szukaj</button>
+ </div>
+</section>
+
+<h2 id="oferty">Wybrane perfumy</h2>
+<div class="products" id="products">
+ <div class="card" data-name="jpg le male elixir">
+  <div class="bottle">🟡</div>
+  <h3>Jean Paul Gaultier Le Male Elixir</h3>
+  <div class="price">299 zł</div>
+  <p class="note">Oferta demonstracyjna</p>
+ </div>
+ <div class="card" data-name="lattafa the kingdom">
+  <div class="bottle">🟤</div>
+  <h3>Lattafa The Kingdom</h3>
+  <div class="price">109 zł</div>
+  <p class="note">Oferta demonstracyjna</p>
+ </div>
+ <div class="card" data-name="dior sauvage">
+  <div class="bottle">⚫</div>
+  <h3>Dior Sauvage</h3>
+  <div class="price">349 zł</div>
+  <p class="note">Oferta demonstracyjna</p>
+ </div>
+ <div class="card" data-name="jpg le male">
+  <div class="bottle">🔵</div>
+  <h3>JPG Le Male</h3>
+  <div class="price">249 zł</div>
+  <p class="note">Oferta demonstracyjna</p>
+ </div>
+</div>
+
+<footer>
+ PERFUME HUNTER © 2026<br>
+ Ceny i oferty przedstawione na stronie są przykładowe.
+</footer>
+
+<script>
+function szukaj(){
+ const q=document.getElementById('search').value.toLowerCase();
+ let count=0;
+ document.querySelectorAll('.card').forEach(card=>{
+  const match=card.dataset.name.includes(q);
+  card.style.display=match?'block':'none';
+  if(match) count++;
+ });
+ if(count===0) alert('Nie znaleziono perfum.');
+}
+</script>
+</body>
+</html>
