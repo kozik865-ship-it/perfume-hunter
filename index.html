@@ -1,2 +1,225 @@
 
 
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Perfume Hunter</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#090909;color:white;
+ font-family:Arial,sans-serif;
+}
+header{
+ padding:22px 8%;border-bottom:1px solid #292929;
+ display:flex;justify-content:space-between;align-items:center;
+}
+.logo{font-size:25px;font-weight:bold;letter-spacing:1px}
+.logo span,h1 span{color:#d6ad62}
+.hero{text-align:center;padding:65px 20px 35px}
+h1{font-size:42px;margin:0 0 15px}
+.hero p{color:#aaa}
+.search{
+ display:flex;max-width:600px;margin:30px auto;
+ gap:10px;
+}
+input,select{
+ background:#171717;color:white;border:1px solid #444;
+ padding:15px;border-radius:8px;font-size:15px;
+}
+input{flex:1;min-width:0}
+button{
+ background:#d6ad62;color:#111;border:0;
+ padding:14px 22px;border-radius:8px;
+ font-weight:bold;cursor:pointer;
+}
+button:hover{background:#f0c77b}
+.filters{
+ display:flex;justify-content:center;gap:10px;
+ flex-wrap:wrap;padding:10px 20px 30px;
+}
+.filters button{background:#222;color:white;border:1px solid #444}
+.filters button.active{background:#d6ad62;color:#111}
+main{max-width:1200px;margin:auto;padding:20px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap}
+h2{font-size:25px}
+.products{
+ display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+ gap:20px;margin-top:25px;
+}
+.card{
+ background:#151515;border:1px solid #292929;
+ border-radius:13px;padding:22px;text-align:center;
+}
+.bottle{font-size:65px;margin:10px}
+.card h3{min-height:45px}
+.price{font-size:23px;color:#d6ad62;font-weight:bold}
+.note{font-size:12px;color:#888}
+.empty{display:none;text-align:center;color:#aaa;padding:35px}
+footer{text-align:center;color:#777;padding:40px 15px;margin-top:40px;border-top:1px solid #292929}
+@media(max-width:600px){
+ h1{font-size:32px}
+ header{padding:18px}
+ .search{flex-direction:column}
+ .search button{width:100%}
+}
+</style>
+</head>
+<body>
+
+<header>
+ <div class="logo">PERFUME <span>HUNTER</span></div>
+ <div style="color:#aaa">POLSKA</div>
+</header>
+
+<section class="hero">
+ <h1>Znajdź swój <span>zapach.</span></h1>
+ <p>Odkrywaj perfumy i porównuj przykładowe oferty.</p>
+ <div class="search">
+  <input id="search" placeholder="Wpisz nazwę perfum..." type="search">
+  <button id="searchBtn">Szukaj</button>
+ </div>
+</section>
+
+<div class="filters">
+ <button class="active" data-filter="all">Wszystkie</button>
+ <button data-filter="meskie">Męskie</button>
+ <button data-filter="arabskie">Arabskie</button>
+ <button data-filter="damskie">Damskie</button>
+</div>
+
+<main>
+ <div class="top">
+  <h2 id="oferty">Wybrane perfumy</h2>
+  <select id="sort">
+   <option value="default">Domyślna kolejność</option>
+   <option value="az">Nazwa A–Z</option>
+   <option value="price">Cena rosnąco</option>
+  </select>
+ </div>
+
+ <div class="products" id="products">
+
+  <div class="card" data-name="jpg le male elixir" data-category="meskie" data-price="299">
+   <div class="bottle">🟡</div>
+   <h3>Jean Paul Gaultier Le Male Elixir</h3>
+   <div class="price">299 zł</div>
+   <p class="note">Oferta demonstracyjna</p>
+  </div>
+
+  <div class="card" data-name="lattafa the kingdom" data-category="arabskie" data-price="109">
+   <div class="bottle">🟤</div>
+   <h3>Lattafa The Kingdom</h3>
+   <div class="price">109 zł</div>
+   <p class="note">Oferta demonstracyjna</p>
+  </div>
+
+  <div class="card" data-name="dior sauvage" data-category="meskie" data-price="349">
+   <div class="bottle">⚫</div>
+   <h3>Dior Sauvage</h3>
+   <div class="price">349 zł</div>
+   <p class="note">Oferta demonstracyjna</p>
+  </div>
+
+  <div class="card" data-name="jpg le male" data-category="meskie" data-price="249">
+   <div class="bottle">🔵</div>
+   <h3>JPG Le Male</h3>
+   <div class="price">249 zł</div>
+   <p class="note">Oferta demonstracyjna</p>
+  </div>
+
+  <div class="card" data-name="miss dior" data-category="damskie" data-price="399">
+   <div class="bottle">🌸</div>
+   <h3>Miss Dior</h3>
+   <div class="price">399 zł</div>
+   <p class="note">Oferta demonstracyjna</p>
+  </div>
+
+ </div>
+ <div class="empty" id="empty">Nie znaleziono perfum. Spróbuj innej nazwy.</div>
+</main>
+
+<footer>
+ PERFUME HUNTER © 2026<br>
+ <small>Wszystkie przedstawione ceny i oferty są demonstracyjne.</small>
+</footer>
+
+<script>
+const search = document.getElementById('search');
+const products = document.getElementById('products');
+const empty = document.getElementById('empty');
+const sort = document.getElementById('sort');
+
+let category = 'all';
+
+function szukaj(){
+ const q = search.value.toLowerCase().trim();
+ const cards = [...document.querySelectorAll('.card')];
+
+ let visible = 0;
+
+ cards.forEach(card => {
+  const name = (
+   card.dataset.name ||
+   card.querySelector('h3')?.textContent ||
+   ''
+  ).toLowerCase();
+
+  const cat = card.dataset.category || '';
+  const matchesName = name.includes(q);
+  const matchesCategory = category === 'all' || cat === category;
+
+  const show = matchesName && matchesCategory;
+  card.style.display = show ? '' : 'none';
+
+  if(show) visible++;
+ });
+
+ empty.style.display = visible === 0 ? 'block' : 'none';
+}
+
+document.getElementById('searchBtn').addEventListener('click',szukaj);
+
+search.addEventListener('input',szukaj);
+
+search.addEventListener('keydown',function(e){
+ if(e.key === 'Enter') szukaj();
+});
+
+document.querySelectorAll('[data-filter]').forEach(button=>{
+ button.addEventListener('click',()=>{
+  category = button.dataset.filter;
+
+  document.querySelectorAll('[data-filter]').forEach(b=>{
+   b.classList.remove('active');
+  });
+
+  button.classList.add('active');
+  szukaj();
+ });
+});
+
+sort.addEventListener('change',()=>{
+ const cards = [...document.querySelectorAll('.card')];
+
+ if(sort.value === 'az'){
+  cards.sort((a,b)=>
+   a.dataset.name.localeCompare(b.dataset.name)
+  );
+ }
+
+ if(sort.value === 'price'){
+  cards.sort((a,b)=>
+   Number(a.dataset.price)-Number(b.dataset.price)
+  );
+ }
+
+ cards.forEach(card=>products.appendChild(card));
+ szukaj();
+});
+</script>
+
+</body>
+</html>
