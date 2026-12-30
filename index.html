@@ -1,30 +1,331 @@
 
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Perfume Hunter</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#090909;color:#f5f5f5;font-family:Arial,sans-serif}
+header{padding:20px 6%;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #292929}
+.logo{font-size:24px;font-weight:bold;letter-spacing:2px}
+.gold{color:#d6ad62}
+.hero{text-align:center;padding:55px 15px 25px}
+.hero h1{font-size:42px;margin:0 0 12px}
+.hero p{color:#aaa}
+.search{display:flex;max-width:680px;margin:28px auto;gap:10px}
+input,select{background:#171717;color:white;border:1px solid #444;border-radius:8px;padding:14px;font-size:15px}
+input{flex:1;min-width:0}
+button{background:#d6ad62;color:#111;border:0;border-radius:8px;padding:13px 20px;font-weight:bold;cursor:pointer}
+button:hover{background:#f0c77b}
+.categories{display:flex;justify-content:center;flex-wrap:wrap;gap:9px;padding:10px 15px 25px}
+.categories button{background:#202020;color:#eee;border:1px solid #444}
+.categories button.active{background:#d6ad62;color:#111}
+main{max-width:1300px;margin:auto;padding:15px 22px}
+.toolbar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.products{display:grid;grid-template-columns:repeat(auto-fill,minmax(215px,1fr));gap:18px}
+.card{background:#151515;border:1px solid #303030;border-radius:13px;padding:14px;cursor:pointer;transition:.2s}
+.card:hover{border-color:#d6ad62;transform:translateY(-3px)}
+.photo{height:220px;background:linear-gradient(145deg,#29251e,#101010);border-radius:9px;display:flex;align-items:center;justify-content:center;overflow:hidden;margin-bottom:14px}
+.photo img{width:100%;height:100%;object-fit:contain;padding:10px}
+.placeholder{font-size:75px}
+.card h3{font-size:17px;min-height:40px}
+.category-label{color:#aaa;font-size:12px}
+.price{font-size:22px;color:#d6ad62;font-weight:bold;margin:10px 0}
+.capacity{color:#bbb;font-size:13px}
+.demo{color:#888;font-size:11px;margin-top:12px}
+.empty{text-align:center;color:#aaa;padding:40px;display:none}
+footer{text-align:center;color:#777;padding:35px;border-top:1px solid #292929;margin-top:45px}
+.modal{display:none;position:fixed;inset:0;background:#000e;z-index:5;overflow:auto;padding:15px}
+.modal-content{max-width:760px;margin:25px auto;background:#171717;border:1px solid #555;border-radius:15px;padding:24px;position:relative}
+.close{position:absolute;right:15px;top:15px;background:#333;color:white;padding:9px}
+.modal-photo{height:290px;background:linear-gradient(145deg,#29251e,#101010);border-radius:10px;display:flex;align-items:center;justify-content:center;overflow:hidden;margin-top:35px}
+.modal-photo img{width:100%;height:100%;object-fit:contain;padding:12px}
+.modal h2{color:#d6ad62}
+.notes{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:15px}
+.note{background:#242424;padding:13px;border-radius:8px}
+.note strong{color:#d6ad62;display:block;margin-bottom:8px}
+.note p{font-size:13px;color:#ddd;margin:0}
+.description{color:#ccc;line-height:1.6}
+.shop-list{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:15px}
+.shop-list a{background:#292929;color:#f5f5f5;padding:15px;text-align:center;border-radius:8px;text-decoration:none;border:1px solid #444}
+.shop-list a:hover{border-color:#d6ad62;color:#d6ad62}
+.photo-source{font-size:11px;color:#888;margin-top:8px}
+.photo-source a{color:#d6ad62}
+@media(max-width:600px){
+.hero h1{font-size:32px}
+.search{flex-direction:column}
+.search button{width:100%}
+.notes{grid-template-columns:1fr}
+.shop-list{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<header>
+ <div class="logo">PERFUME <span class="gold">HUNTER</span></div>
+ <span class="gold">POLSKA</span>
+</header>
+
+<section class="hero">
+ <h1>Znajdź swój <span class="gold">zapach.</span></h1>
+ <p>Odkrywaj perfumy i porównuj miejsca zakupu.</p>
+ <div class="search">
+  <input id="search" placeholder="Wpisz nazwę perfum, np. Dior Sauvage...">
+  <button id="searchBtn">Szukaj</button>
+ </div>
+</section>
+
+<div class="categories" id="categories">
+ <button class="active" data-category="Wszystkie">Wszystkie</button>
+ <button data-category="Męskie">Męskie</button>
+ <button data-category="Damskie">Damskie</button>
+ <button data-category="Arabskie">Arabskie</button>
+ <button data-category="Niszowe">Niszowe</button>
+ <button data-category="Unisex">Unisex</button>
+</div>
+
+<main>
+ <div class="toolbar">
+  <h2>Odkryj perfumy</h2>
+  <select id="sort">
+   <option value="default">Domyślna kolejność</option>
+   <option value="az">Nazwa A–Z</option>
+   <option value="price">Cena rosnąco</option>
+  </select>
+ </div>
+ <p id="resultCount" style="color:#999;font-size:13px"></p>
+ <div class="products" id="products"></div>
+ <div class="empty" id="empty">Nie znaleziono perfum.</div>
+</main>
+
+<div class="modal" id="modal">
+ <div class="modal-content">
+  <button class="close" id="close">Zamknij ✕</button>
+  <div class="modal-photo" id="modalPhoto">
+   <span class="placeholder">🧴</span>
+  </div>
+  <div id="photoSource" class="photo-source"></div>
+  <h2 id="modalName"></h2>
+  <p id="modalCategory" class="category-label"></p>
+  <p id="modalCapacity" class="capacity"></p>
+  <p id="modalPrice" class="price"></p>
+  <p class="demo">Cena demonstracyjna – nie jest aktualną ofertą sklepu.</p>
+
+  <h3>Nuty zapachowe</h3>
+  <div class="notes">
+   <div class="note"><strong>Głowa</strong><p id="headNotes"></p></div>
+   <div class="note"><strong>Serce</strong><p id="heartNotes"></p></div>
+   <div class="note"><strong>Baza</strong><p id="baseNotes"></p></div>
+  </div>
+
+  <h3>Opis zapachu</h3>
+  <p id="modalDescription" class="description"></p>
+
+  <h3>Porównaj miejsca zakupu</h3>
+  <p style="color:#aaa;font-size:13px">Wybierz sklep, aby wyszukać ten zapach.</p>
+  <div class="shop-list" id="shopList"></div>
+ </div>
+</div>
+
+<footer>
+ <div class="logo">PERFUME <span class="gold">HUNTER</span></div>
+ <p>Wyszukiwarka perfum – wersja demonstracyjna</p>
+</footer>
+
+<script>
+const perfumes = [
+{name:"Dior Sauvage",cat:"Męskie",price:349,size:"60 ml",emoji:"⚫",head:"Bergamotka, pieprz",heart:"Lawenda, pieprz syczuański",base:"Ambroksan, cedr",desc:"Świeży, aromatyczny i drzewny zapach."},
+{name:"Dior Homme Intense",cat:"Męskie",price:520,size:"100 ml",emoji:"🖤",head:"Lawenda",heart:"Irys, ambrette",base:"Cedr, wetyweria",desc:"Elegancki, pudrowy i drzewny charakter."},
+{name:"JPG Le Male Elixir",cat:"Męskie",price:299,size:"125 ml",emoji:"🟡",head:"Lawenda, mięta",heart:"Wanilia, benzoes",base:"Miód, fasola tonka, tytoń",desc:"Ciepły, słodki i intensywny zapach."},
+{name:"JPG Le Male",cat:"Męskie",price:249,size:"125 ml",emoji:"🔵",head:"Mięta, bergamotka",heart:"Lawenda, cynamon",base:"Wanilia, drzewo sandałowe",desc:"Aromatyczna, klasyczna kompozycja."},
+{name:"Stronger With You Intensely",cat:"Męskie",price:310,size:"100 ml",emoji:"🟤",head:"Różowy pieprz, jałowiec",heart:"Cynamon, lawenda",base:"Wanilia, fasola tonka",desc:"Słodki, ciepły zapach z korzennym charakterem."},
+{name:"Valentino Uomo Born In Roma Intense",cat:"Męskie",price:400,size:"100 ml",emoji:"🖤",head:"Wanilia",heart:"Lawenda",base:"Wetyweria",desc:"Słodki, aromatyczny i elegancki."},
+{name:"Versace Dylan Blue",cat:"Męskie",price:230,size:"100 ml",emoji:"🔵",head:"Bergamotka, grejpfrut",heart:"Figa, liście fiołka",base:"Paczula, piżmo, kadzidło",desc:"Świeży, aromatyczny zapach na wiele okazji."},
+{name:"Rabanne Phantom",cat:"Męskie",price:360,size:"50 ml",emoji:"🤖",head:"Cytryna, lawenda",heart:"Jabłko, paczula",base:"Wanilia, wetyweria",desc:"Nowoczesny, słodko-aromatyczny zapach."},
+{name:"Azzaro The Most Wanted",cat:"Męskie",price:320,size:"100 ml",emoji:"⚫",head:"Kardamon",heart:"Toffi",base:"Drzewo bursztynowe",desc:"Ciepły i słodki zapach."},
+{name:"Miss Dior",cat:"Damskie",price:399,size:"100 ml",emoji:"🌸",head:"Irys, piwonia",heart:"Róża, konwalia",base:"Wanilia, drzewo sandałowe",desc:"Kwiatowy, elegancki zapach."},
+{name:"YSL Libre",cat:"Damskie",price:450,size:"90 ml",emoji:"💛",head:"Lawenda, mandarynka",heart:"Kwiat pomarańczy, jaśmin",base:"Wanilia, piżmo",desc:"Kwiatowo-aromatyczna kompozycja."},
+{name:"Carolina Herrera Good Girl",cat:"Damskie",price:420,size:"80 ml",emoji:"👠",head:"Migdał, kawa",heart:"Jaśmin, tuberoza",base:"Kakao, tonka",desc:"Słodki, kremowy i kwiatowy zapach."},
+{name:"Lancôme La Vie Est Belle",cat:"Damskie",price:390,size:"75 ml",emoji:"🌷",head:"Czarna porzeczka, gruszka",heart:"Irys, jaśmin",base:"Pralina, wanilia, paczula",desc:"Słodki, gourmand i kwiatowy zapach."},
+{name:"YSL Black Opium",cat:"Damskie",price:430,size:"90 ml",emoji:"🖤",head:"Gruszka, różowy pieprz",heart:"Kawa, jaśmin",base:"Wanilia, cedr",desc:"Ciepły, słodki zapach z kawową nutą."},
+{name:"Lattafa Khamrah",cat:"Arabskie",price:150,size:"100 ml",emoji:"🟠",head:"Cynamon, gałka muszkatołowa",heart:"Daktyle, pralina",base:"Wanilia, fasola tonka",desc:"Słodka, korzenna kompozycja."},
+{name:"Lattafa The Kingdom",cat:"Arabskie",price:109,size:"100 ml",emoji:"🟤",head:"Lawenda, mięta",heart:"Wanilia, tytoń",base:"Bursztyn, fasola tonka",desc:"Ciepły, słodki i aromatyczny zapach."},
+{name:"Lattafa Asad",cat:"Arabskie",price:120,size:"100 ml",emoji:"⚫",head:"Pieprz, ananas",heart:"Kawa, irys",base:"Wanilia, ambra, drewno",desc:"Ciepły, przyprawowy zapach."},
+{name:"Armaf Club de Nuit Intense Man",cat:"Arabskie",price:160,size:"105 ml",emoji:"⚫",head:"Cytryna, ananas",heart:"Brzoza, jaśmin",base:"Piżmo, paczula, ambra",desc:"Owocowo-drzewny zapach."},
+{name:"Maison Francis Kurkdjian Baccarat Rouge 540",cat:"Niszowe",price:1200,size:"70 ml",emoji:"🔴",head:"Szafran, jaśmin",heart:"Ambra drzewna",base:"Żywica jodłowa, cedr",desc:"Ambrowo-drzewna kompozycja."},
+{name:"Tom Ford Tobacco Vanille",cat:"Niszowe",price:1100,size:"50 ml",emoji:"🟫",head:"Liście tytoniu, przyprawy",heart:"Wanilia, kakao",base:"Suszone owoce, drewno",desc:"Ciepły, tytoniowo-waniliowy zapach."},
+{name:"Creed Aventus",cat:"Niszowe",price:1100,size:"100 ml",emoji:"⚪",head:"Ananas, bergamotka",heart:"Brzoza, jaśmin",base:"Piżmo, mech dębowy",desc:"Owocowo-drzewna kompozycja."},
+{name:"Xerjoff Erba Pura",cat:"Unisex",price:900,size:"100 ml",emoji:"🟡",head:"Owoce cytrusowe",heart:"Owoce śródziemnomorskie",base:"Białe piżmo, ambra",desc:"Owocowy, intensywny zapach."},
+{name:"Mancera Instant Crush",cat:"Unisex",price:550,size:"120 ml",emoji:"🟠",head:"Szafran, cytrusy",heart:"Róża, jaśmin",base:"Wanilia, ambra, piżmo",desc:"Słodka, ambrowa kompozycja."},
+{name:"Byredo Bal d'Afrique",cat:"Unisex",price:850,size:"100 ml",emoji:"🟡",head:"Cytryna, bergamotka",heart:"Jaśmin, fiołek",base:"Wetyweria, piżmo",desc:"Świeży, cytrusowo-drzewny zapach."}
+];
+
+const products=document.getElementById("products");
+const search=document.getElementById("search");
+const empty=document.getElementById("empty");
+const sort=document.getElementById("sort");
+let category="Wszystkie";
+const imageCache={};
+
+function imageQuery(p){
+ return p.name+" perfume bottle";
+}
+
 async function findImage(p){
- const images = {
-  "JPG Le Male Elixir":
-  "https://cdn11.bigcommerce.com/s-2vt02okold/images/stencil/1280x1280/products/4114/7014/HJEAPGE__64423.1731099909.jpg",
+ if(imageCache[p.name]) return imageCache[p.name];
 
-  "Carolina Herrera Good Girl":
-  "https://cdn11.bigcommerce.com/s-d75m9rit2s/images/stencil/1280x1280/products/10826/3756813/15366513688606.jpg_response-content-disposition_inline_filename_PUIG-8411061026342-0__29344.1758520915.jpg?c=1",
+ const url="https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrsearch="+encodeURIComponent(imageQuery(p))+"&gsrnamespace=6&gsrlimit=8&prop=imageinfo&iiprop=url&iiurlwidth=500&format=json&origin=*";
 
-  "Lancôme La Vie Est Belle":
-  "https://media.falabella.com/falabellaCO/1777816_1/w%3D1500%2Ch%3D1500%2Cfit%3Dcover",
+ try{
+  const response=await fetch(url);
+  if(!response.ok) throw new Error("Błąd pobierania");
+  const data=await response.json();
+  const pages=Object.values(data.query?.pages||{});
+  const found=pages.find(page=>{
+   const title=(page.title||"").toLowerCase();
+   return title.includes("perfume") || title.includes("parfum") || title.includes("fragrance") || title.includes("dior") || title.includes("jpg") || title.includes("lattafa") || title.includes("versace") || title.includes("ysl") || title.includes("tom ford");
+  }) || pages[0];
 
-  "Valentino Uomo Born In Roma Intense":
-  "https://www.scentubeauty.co.uk/user/products/large/valentino_fragrance_men_born_in_roma_uomo_intense_eau_de_parfum_edp_100ml.jpg",
-
-  "Versace Dylan Blue":
-  "https://down-my.img.susercontent.com/file/my-11134207-820lh-mmtxm3637u9v8c",
-
-  "YSL Black Opium":
-  "https://www.sephora.com.br/dw/image/v2/BFJC_PRD/on/demandware.static/-/Sites-masterCatalog_Sephora/pt_BR/dwf87687eb/images/hi-res-BR/black_opium_edp_50ml_1500px.jpg?sh=1200&sm=fit&sw=1200",
-
-  "Rabanne Phantom":
-  "https://www.adorebeauty.com.au/pim_media/000/535/316/Rabanne_Phantom_EDT_50mL_2.png?fmt=webp&h=386&w=386"
- };
-
- if(images[p.name]){
-  return {url:images[p.name]};
+  if(found?.imageinfo?.[0]?.thumburl){
+   imageCache[p.name]={
+    url:found.imageinfo[0].thumburl,
+    page:"https://commons.wikimedia.org/wiki/"+encodeURIComponent(found.title.replaceAll(" ","_")),
+    title:found.title
+   };
+   return imageCache[p.name];
+  }
+ }catch(error){
+  console.log("Nie udało się pobrać zdjęcia:",p.name);
  }
  return null;
 }
+
+function addImage(container,p){
+ const img=document.createElement("img");
+ img.alt="Zdjęcie flakonu "+p.name;
+ img.style.display="none";
+ const placeholder=document.createElement("span");
+ placeholder.className="placeholder";
+ placeholder.textContent=p.emoji;
+ container.replaceChildren(placeholder);
+ container.appendChild(img);
+
+ findImage(p).then(result=>{
+  if(!result) return;
+  img.src=result.url;
+  img.onload=()=>{
+   placeholder.style.display="none";
+   img.style.display="block";
+  };
+ });
+}
+
+function render(){
+ let list=perfumes.filter(p=>{
+  const q=search.value.toLowerCase().trim();
+  return (p.name.toLowerCase().includes(q)||p.cat.toLowerCase().includes(q))
+  &&(category==="Wszystkie"||p.cat===category);
+ });
+
+ if(sort.value==="az") list.sort((a,b)=>a.name.localeCompare(b.name));
+ if(sort.value==="price") list.sort((a,b)=>a.price-b.price);
+
+ products.innerHTML="";
+ list.forEach(p=>{
+  const card=document.createElement("article");
+  card.className="card";
+
+  const photo=document.createElement("div");
+  photo.className="photo";
+  addImage(photo,p);
+
+  const label=document.createElement("div");
+  label.className="category-label";
+  label.textContent=p.cat;
+
+  const name=document.createElement("h3");
+  name.textContent=p.name;
+
+  const capacity=document.createElement("div");
+  capacity.className="capacity";
+  capacity.textContent=p.size;
+
+  const price=document.createElement("div");
+  price.className="price";
+  price.textContent=p.price+" zł";
+
+  const demo=document.createElement("div");
+  demo.className="demo";
+  demo.textContent="Cena demonstracyjna · Zobacz szczegóły →";
+
+  card.append(photo,label,name,capacity,price,demo);
+  card.addEventListener("click",()=>showDetails(p));
+  products.appendChild(card);
+ });
+
+ empty.style.display=list.length?"none":"block";
+ document.getElementById("resultCount").textContent="Liczba wyników: "+list.length;
+}
+
+function showDetails(p){
+ document.getElementById("modalName").textContent=p.name;
+ document.getElementById("modalCategory").textContent=p.cat;
+ document.getElementById("modalCapacity").textContent="Pojemność: "+p.size;
+ document.getElementById("modalPrice").textContent=p.price+" zł";
+ document.getElementById("headNotes").textContent=p.head;
+ document.getElementById("heartNotes").textContent=p.heart;
+ document.getElementById("baseNotes").textContent=p.base;
+ document.getElementById("modalDescription").textContent=p.desc;
+
+ const modalPhoto=document.getElementById("modalPhoto");
+ addImage(modalPhoto,p);
+ document.getElementById("photoSource").textContent="Zdjęcia wyszukiwane w Wikimedia Commons. Dostępność zależy od wyników wyszukiwania.";
+
+ const query=encodeURIComponent(p.name);
+ const shops=[
+  ["Notino","https://www.notino.pl/search.asp?exps="+query],
+  ["Douglas","https://www.douglas.pl/pl/search?q="+query],
+  ["Sephora","https://www.sephora.pl/search?q="+query],
+  ["Google – porównaj oferty","https://www.google.com/search?tbm=shop&q="+query]
+ ];
+
+ const shopList=document.getElementById("shopList");
+ shopList.innerHTML="";
+ shops.forEach(shop=>{
+  const a=document.createElement("a");
+  a.href=shop[1];
+  a.target="_blank";
+  a.rel="noopener noreferrer";
+  a.textContent=shop[0]+" ↗";
+  shopList.appendChild(a);
+ });
+
+ document.getElementById("modal").style.display="block";
+}
+
+document.getElementById("close").onclick=()=>document.getElementById("modal").style.display="none";
+document.getElementById("modal").onclick=e=>{
+ if(e.target.id==="modal") e.currentTarget.style.display="none";
+};
+
+document.getElementById("searchBtn").onclick=render;
+search.addEventListener("input",render);
+search.addEventListener("keydown",e=>{if(e.key==="Enter")render()});
+sort.addEventListener("change",render);
+
+document.querySelectorAll("[data-category]").forEach(button=>{
+ button.onclick=()=>{
+  category=button.dataset.category;
+  document.querySelectorAll("[data-category]").forEach(b=>b.classList.remove("active"));
+  button.classList.add("active");
+  render();
+ };
+});
+
+render();
+</script>
+</body>
+</html>
