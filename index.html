@@ -105,17 +105,24 @@ footer{text-align:center;color:#777;padding:35px}
  PERFUME HUNTER © 2026<br>
  Ceny i oferty przedstawione na stronie są przykładowe.
 </footer>
+function szukaj() {
+    const q = document.getElementById('search').value.toLowerCase().trim();
+    let count = 0;
 
-<script>
-function szukaj(){
- const q=document.getElementById('search').value.toLowerCase();
- let count=0;
- document.querySelectorAll('.card').forEach(card=>{
-  const match=card.dataset.name.includes(q);
-  card.style.display=match?'block':'none';
-  if(match) count++;
- });
- if(count===0) alert('Nie znaleziono perfum.');
+    document.querySelectorAll('.card').forEach(card => {
+        const name = card.dataset.name.toLowerCase();
+        const match = name.includes(q);
+
+        card.style.display = match ? '' : 'none';
+
+        if (match) count++;
+    });
+
+    if (count === 0) {
+        alert('Nie znaleziono perfum.');
+    }
+}
+
 }
 </script>
 </body>
